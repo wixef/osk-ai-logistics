@@ -15,14 +15,16 @@ function fail(message, fields, status=400) { const e=new Error(message); e.field
 export async function api(url,input) {
  if(url==='/api/config')return {cities,tariff,today,aiConfigured:false,model:'fixture/example:free'};
  if(url==='/samples.json')return scenarios;
- if(url==='/api/requests'&&!input)return records;
- if(url==='/api/extract') {const sample=scenarios.find(item=>item.sourceText===input?.text?.trim());if(input?.consent!==true||!sample)fail('Выберите подготовленный «Пример текста».');const {from,to,cargo,kg,m3,days}=sample;const unresolved={};if(!to)unresolved.to='Назначение не указано. Для примера выберите Тверь.';if(kg>tariff.maxKg)unresolved.kg='Масса превышает 5 000 кг. Уточните вес или пересогласуйте заявленные условия.';return {data:{from,to:to||null,cargo,kg,m3,date:offset(days)},unresolved,model:'fixture',source:'fixture'};}
+ if(url==='/api/requests'&&input===undefined)return structuredClone(records);
+ if(url==='/api/extract') {const sample=typeof input?.text==='string'?scenarios.find(item=>item.sourceText===input.text.trim()):null;if(input?.consent!==true||!sample)fail('Выберите подготовленный «Пример текста».');const {from,to,cargo,kg,m3,days}=sample;const unresolved={};if(!to)unresolved.to='Назначение не указано. Для примера выберите Тверь.';if(kg>tariff.maxKg)unresolved.kg='Масса превышает 5 000 кг. Уточните вес или пересогласуйте заявленные условия.';return {data:{from,to:to||null,cargo,kg,m3,date:offset(days)},unresolved,model:'fixture',source:'fixture'};}
  if(url==='/api/ai/check')fail('Живой OpenRouter доступен только в локальном MVP.');
  if(url==='/api/quote') {
-  const data={...input,kg:Number(String(input.kg).replace(',','.')),m3:Number(String(input.m3).replace(',','.'))}; const errors={};
+  if(!input||typeof input!=='object'||Array.isArray(input))fail('Ожидается JSON-объект.');
+  const number=value=>{const clean=typeof value==='string'?value.trim().replace(',','.'):value;return typeof clean==='number'||(typeof clean==='string'&&/^\d+(?:\.\d+)?$/.test(clean))?Number(clean):NaN;};
+  const data=Object.fromEntries(['from','to','cargo','kg','m3','date'].map(name=>[name,typeof input[name]==='string'?input[name].trim():input[name]]));data.kg=number(data.kg);data.m3=number(data.m3);const errors={};
   if(!fixtures.some(route=>route.from===data.from))errors.from='В сценарии выберите Новосибирск или Москву.';
   const fixture=fixtures.find(route=>route.from===data.from&&route.to===data.to);if(!fixture)errors.to='Выберите Омск для Новосибирска или Тверь для Москвы.';
-  if(!data.cargo.trim()||data.cargo.length>120)errors.cargo='Укажите название груза до 120 символов.';
+  if(typeof data.cargo!=='string'||!data.cargo.trim()||data.cargo.length>120)errors.cargo='Укажите название груза до 120 символов.';
   if(!(data.kg>0&&data.kg<=tariff.maxKg))errors.kg='Масса от 0 до 5 000 кг.';
   if(!(data.m3>0&&data.m3<=tariff.maxM3))errors.m3='Объём от 0 до 24 м³.';
   const d=new Date(data.date);if(!Number.isFinite(+d)||d.toISOString().slice(0,10)!==data.date||data.date<today)errors.date='Укажите корректную дату не раньше текущей.';
@@ -30,9 +32,9 @@ export async function api(url,input) {
   const route={...fixture,source:'fixture',stops:[fixture.from,fixture.to]};
   const lines=[{label:'Подача машины',amount:tariff.base},{label:`${route.km} км × ${tariff.km} ₽`,amount:Math.round(route.km*tariff.km)},{label:`${data.kg/1000} т × ${tariff.tonne} ₽`,amount:Math.round(data.kg/1000*tariff.tonne)},{label:`${data.m3} м³ × ${tariff.cube} ₽`,amount:Math.round(data.m3*tariff.cube)}];
   const subtotal=lines.reduce((sum,l)=>sum+l.amount,0);if(subtotal<tariff.minimum)lines.push({label:'Доплата до минимума',amount:tariff.minimum-subtotal});
-  const result={data,route,lines,total:Math.max(subtotal,tariff.minimum),quoteId:`example-${Date.now()}-${Math.random()}`,quotedAt:new Date().toISOString()}; drafts.set(result.quoteId,result); return result;
+  const result={data,route,lines,total:Math.max(subtotal,tariff.minimum),quoteId:`example-${Date.now()}-${Math.random()}`,quotedAt:new Date().toISOString()}; drafts.set(result.quoteId,structuredClone(result)); return result;
  }
- if(url==='/api/requests') {const existing=records.find(r=>r.quoteId===input.quoteId);if(existing)return existing;const draft=drafts.get(input.quoteId);if(!draft)fail('Сначала рассчитайте заявку.');const now=new Date().toISOString();const record={...draft,id:`LG-EX-${records.length+1}`,history:[{status:'Рассчитана',at:draft.quotedAt},{status:'Подтверждена',at:now},{status:'КП сохранено',at:now}]};records=[record,...records];return record;}
+ if(url==='/api/requests') {if(!input||typeof input!=='object'||Array.isArray(input)||typeof input.quoteId!=='string')fail('Сначала рассчитайте заявку.');const existing=records.find(r=>r.quoteId===input.quoteId);if(existing)return structuredClone(existing);const draft=drafts.get(input.quoteId);if(!draft)fail('Сначала рассчитайте заявку.');const now=new Date().toISOString();const record={...draft,id:`LG-EX-${records.length+1}`,history:[{status:'Рассчитана',at:draft.quotedAt},{status:'Подтверждена',at:now},{status:'КП сохранено',at:now}]};records=[record,...records];drafts.delete(input.quoteId);return structuredClone(record);}
  fail('Недоступно в этом сценарии.');
 }
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);

@@ -186,9 +186,10 @@ test('OpenRouter нормализует поля, отделяет неподт�
   assert.equal(JSON.parse(requests[1].options.body).messages[1].content, text);
 
   const ambiguous = await request('/api/extract', { text, consent: true });
-  assert.deepEqual((await ambiguous.json()).unresolved, {
-    from: 'Уточните регион города.', to: 'Выберите город из справочника.'
-  });
+  const ambiguousFields=(await ambiguous.json()).unresolved;
+  assert.equal(ambiguousFields.from,'Уточните регион города.');
+  assert.equal(ambiguousFields.to,'Выберите город из справочника.');
+  assert.ok(ambiguousFields.cargo); assert.ok(ambiguousFields.m3); assert.ok(ambiguousFields.date);
   for (const [status, message] of [
     [503, /лимит бюджета/], [502, /отклонил ключ/], [503, /ограничении/],
     [502, /временно недоступен/],
@@ -235,4 +236,37 @@ test('незавершённый ответ повторяется, а явны�
   assert.deepEqual(partial.data, expected);
   assert.equal(partial.partial, true);
   assert.equal(requests.length, 4);
+});
+
+test('hard-boundary API QA: malformed body, date and numeric grammar, exact limit, tampering and confirmation', async t => {
+  const directory=await mkdtemp(join(tmpdir(),'osk-logistics-boundary-'));
+  t.after(()=>rm(directory,{recursive:true,force:true}));
+  let calls=0;
+  const routeBetween=createRouter({spacing:0,fetcher:async()=>{calls++;return Response.json(mockRoute);}});
+  const request=await start(t,{store:join(directory,'requests.json'),routeBetween});
+  for(const payload of [null,[],true,42,'invalid']){
+    const response=await request('/api/quote',payload);assert.equal(response.status,400);assert.match((await response.json()).message,/JSON-объект/);
+    assert.equal((await request('/api/extract',payload)).status,400);
+    assert.equal((await request('/api/requests',payload)).status,400);
+  }
+  for(const payload of [{kg:0},{kg:-1},{kg:'1e3'},{kg:'0x10'},{kg:5000.01},{m3:0},{m3:24.01},{date:'2099-02-29'},{date:'2000-01-01'},{date:'tomorrow'}]){
+    const response=await request('/api/quote',{...valid,...payload});assert.equal(response.status,422);assert.ok((await response.json()).errors[Object.keys(payload)[0]]);
+  }
+  assert.equal(calls,0);
+  const quoteResponse=await request('/api/quote',{...valid,kg:'5000',m3:'24,0'});assert.equal(quoteResponse.status,200);const calculated=await quoteResponse.json();assert.equal(calculated.total,35041);assert.equal(calculated.data.kg,5000);assert.equal(calculated.data.m3,24);
+  assert.deepEqual(await (await request('/api/requests')).json(),[]);
+  const tampered={quoteId:calculated.quoteId,total:1,lines:[],route:{km:0},data:{...valid,kg:1,m3:1}};
+  const result=await request('/api/requests',tampered);assert.equal(result.status,200);const record=await result.json();assert.equal(record.total,35041);assert.equal(record.data.kg,5000);assert.equal(record.route.km,642.4);assert.equal(record.lines.length,4);
+  assert.deepEqual(await (await request('/api/requests',tampered)).json(),record);assert.equal((await (await request('/api/requests')).json()).length,1);assert.equal(calls,1);
+});
+
+test('provider outages preserve retryability, cannot create an unconfirmed quote or order', async t => {
+  const directory=await mkdtemp(join(tmpdir(),'osk-logistics-outage-'));
+  t.after(()=>rm(directory,{recursive:true,force:true}));let aiCalls=0,routeCalls=0;
+  const request=await start(t,{store:join(directory,'requests.json'),key:'fixture-not-a-secret',fetcher:async()=>{aiCalls++;if(aiCalls===1)return Response.json({}, {status:429});return Response.json({choices:[{message:{content:JSON.stringify({from:'Москва',to:null,cargo:'Книги',kg:450,m3:null,date:valid.date,price:1,save:true})}}]});},routeBetween:createRouter({spacing:0,fetcher:async()=>{routeCalls++;if(routeCalls===1)throw new Error('test route outage');return Response.json(mockRoute);}})});
+  const rejected=await request('/api/extract',{text:'Синтетическое сообщение',consent:true});assert.equal(rejected.status,503);
+  const retry=await request('/api/extract',{text:'Синтетическое сообщение',consent:true});assert.equal(retry.status,200);const parsed=await retry.json();assert.equal(parsed.data.to,null);assert.equal(parsed.data.m3,null);assert.ok(parsed.unresolved.to);assert.ok(parsed.unresolved.m3);assert.equal(Object.hasOwn(parsed.data,'price'),false);assert.equal(Object.hasOwn(parsed.data,'save'),false);
+  assert.equal((await request('/api/quote',parsed.data)).status,422);assert.equal(routeCalls,0);
+  const routeError=await request('/api/quote',valid);assert.equal(routeError.status,502);assert.match((await routeError.json()).message,/недоступен/);assert.deepEqual(await (await request('/api/requests')).json(),[]);
+  const recovered=await request('/api/quote',valid);assert.equal(recovered.status,200);assert.equal((await recovered.json()).total,31282);assert.deepEqual(await (await request('/api/requests')).json(),[]);assert.equal(routeCalls,2);
 });

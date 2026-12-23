@@ -51,3 +51,13 @@ test('visual assets preserve strictly neutral grayscale color channels', async (
     for (const [,hex] of colors) {const color=hex.length<=4?hex.split('').map(c=>c+c).join(''):hex;assert.equal(color.slice(0,2).toLowerCase(),color.slice(2,4).toLowerCase(),`${name} #${hex}`);assert.equal(color.slice(0,2).toLowerCase(),color.slice(4,6).toLowerCase(),`${name} #${hex}`);}
   }
 });
+
+test('public interactive adapter rejects malformed / invalid decimals and isolates returned quote snapshots', async () => {
+  const cases=await api('/samples.json');const parsed=await api('/api/extract',{text:cases[0].sourceText,consent:true});
+  for(const bad of [null,[],1,'x'])await assert.rejects(api('/api/quote',bad),e=>e.status===400);
+  await assert.rejects(api('/api/extract',{text:123,consent:true}),e=>e.status===400);
+  for(const bad of [{kg:'1e3'},{kg:'0x10'},{kg:0},{cargo:null},{m3:0},{date:'2099-02-29'}])await assert.rejects(api('/api/quote',{...parsed.data,...bad}),e=>e.status===422&&Boolean(e.fields[Object.keys(bad)[0]]));
+  const calculated=await api('/api/quote',{...parsed.data,kg:'5000',m3:'24,0'});assert.equal(calculated.total,35041);
+  calculated.total=1;calculated.data.kg=1;const saved=await api('/api/requests',{quoteId:calculated.quoteId,total:1});assert.equal(saved.total,35041);assert.equal(saved.data.kg,5000);
+  saved.total=1;const retried=await api('/api/requests',{quoteId:calculated.quoteId});assert.equal(retried.total,35041);
+});
