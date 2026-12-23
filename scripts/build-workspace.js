@@ -30,4 +30,4 @@ const app=(await readFile(new URL('app.js',src),'utf8'))
 await writeFile(new URL('app.js',out),app);
 await writeFile(new URL('config.js',out),`export const cities=${JSON.stringify(cityCatalog.filter(city=>['Новосибирск','Омск','Москва','Тверь'].includes(city.label)))};\nexport const tariff=${JSON.stringify(tariff)};\n`);
 await copyFile(new URL('workspace-api.js',import.meta.url), new URL('workspace-api.js',out));
-await writeFile(new URL('styles.css',out),(await readFile(new URL('styles.css',out),'utf8'))+'\n.scenario-banner{padding:10px 12px;border:1px solid var(--line);background:#171718;border-radius:9px;color:var(--muted);font-size:12px;margin:0 0 16px}.scenario-banner strong{color:var(--ink);font-weight:650;}\n');
+await writeFile(new URL('styles.css',out),(await readFile(new URL('styles.css',out),'utf8'))+'\n.scenario-banner{padding:10px 12px;border:1px solid var(--line);background:#171717;border-radius:9px;color:var(--muted);font-size:12px;margin:0 0 16px}.scenario-banner strong{color:var(--ink);font-weight:650;}\n');

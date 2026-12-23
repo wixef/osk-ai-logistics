@@ -100,18 +100,18 @@ function drawRoute(canvas, shape) {
     if (index === 0) context.moveTo(x, y);
     else context.lineTo(x, y);
   }
-  context.strokeStyle = '#8ed0b535';
+  context.strokeStyle = '#c0c0c035';
   context.lineWidth = 9;
   context.stroke();
-  context.strokeStyle = '#a4ddc8';
+  context.strokeStyle = '#cfcfcf';
   context.lineWidth = 2.8;
   context.stroke();
   for (const [index, [x, y]] of [points[0], points.at(-1)].entries()) {
     context.beginPath();
     context.arc(x, y, 5.2, 0, 2 * Math.PI);
-    context.fillStyle = index ? '#a4ddc8' : '#151517';
+    context.fillStyle = index ? '#cfcfcf' : '#151515';
     context.fill();
-    context.strokeStyle = '#a4ddc8';
+    context.strokeStyle = '#cfcfcf';
     context.lineWidth = 1.8;
     context.stroke();
   }

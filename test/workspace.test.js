@@ -42,3 +42,12 @@ test('prepared missing-destination and overload scenarios require human correcti
  await assert.rejects(api('/api/quote',overloaded.data),e=>e.status===422&&Boolean(e.fields.kg));
  const corrected=await api('/api/quote',{...overloaded.data,kg:4800});assert.equal(corrected.total,14276);
 });
+
+test('visual assets preserve strictly neutral grayscale color channels', async () => {
+  const base=new URL('../docs/workspace/',import.meta.url);
+  for(const name of ['styles.css','app.js','index.html','osk-logistics-mark.svg']) {
+    const source=await readFile(new URL(name,base),'utf8');
+    const colors=source.matchAll(/#([\da-f]{8}|[\da-f]{6}|[\da-f]{4}|[\da-f]{3})(?![\da-f])/gi);
+    for (const [,hex] of colors) {const color=hex.length<=4?hex.split('').map(c=>c+c).join(''):hex;assert.equal(color.slice(0,2).toLowerCase(),color.slice(2,4).toLowerCase(),`${name} #${hex}`);assert.equal(color.slice(0,2).toLowerCase(),color.slice(4,6).toLowerCase(),`${name} #${hex}`);}
+  }
+});
