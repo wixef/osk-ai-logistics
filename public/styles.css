@@ -8,6 +8,9 @@
   --line: #2b2b2f;
   --strong-line: #414145;
   --danger: #ffc0c0;
+  --accent: #a4ddc8;
+  --accent-muted: #203d34;
+  --accent-line: #426b5e;
   font: 14px/1.48 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: var(--ink);
   background: var(--bg);
@@ -19,7 +22,7 @@ button, input, textarea { font: inherit; }
 button { cursor: pointer; }
 button:disabled { opacity: .58; cursor: wait; }
 a { color: inherit; text-decoration: none; }
-:focus-visible { outline: 2px solid #d5d5d8; outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 h1, h2, h3, p, dl, dd { margin: 0; }
 h2 { font-size: 19px; line-height: 1.25; letter-spacing: -.025em; font-weight: 650; }
 .icon { display: inline-flex; width: 18px; height: 18px; flex: 0 0 18px; align-items: center; justify-content: center; }
@@ -30,12 +33,12 @@ h2 { font-size: 19px; line-height: 1.25; letter-spacing: -.025em; font-weight: 6
 .brand { display: flex; gap: 11px; align-items: center; align-self: flex-start; margin: 0 0 45px 7px; }
 .brand strong { display: block; color: #fff; font-size: 23px; font-weight: 800; letter-spacing: -.075em; line-height: 1; }
 .brand small { display: block; color: #b7b7bb; font-size: 9px; margin-top: 5px; letter-spacing: .16em; font-weight: 700; }
-.mark { width: 42px; height: 42px; flex: 0 0 auto; background: #f1f1f1; mask: url('./osk-logistics-mark.svg') center / contain no-repeat; }
+.mark { width: 42px; height: 42px; flex: 0 0 auto; display:block; }
 .sidebar nav { display: grid; gap: 5px; }
 .nav-item { display: flex; align-items: center; gap: 10px; border: 1px solid transparent; border-radius: 9px; padding: 10px 11px; background: transparent; color: inherit; text-align: left; font-weight: 570; }
 .nav-item:hover { background: #1c1c1e; color: #fff; }
 .nav-item.active { background: linear-gradient(115deg,#262628,#1d1d1f); border-color: #363638; color: #fff; }
-.nav-item.active .icon { color: #e5e5e7; }
+.nav-item.active .icon { color: var(--accent); }
 .sidebar-footer { display: flex; align-items: center; gap: 8px; margin-top: auto; padding: 13px 6px 0; border-top: 1px solid #29292b; font-size: 12px; }
 .sidebar-footer .icon { width: 15px; height: 15px; flex-basis: 15px; }
 .workspace { background: radial-gradient(ellipse at 80% 6%, #202021 0%, transparent 36%), var(--bg); }
@@ -48,7 +51,7 @@ h2 { font-size: 19px; line-height: 1.25; letter-spacing: -.025em; font-weight: 6
 .provider-pill .icon { width: 14px; height: 14px; flex-basis: 14px; }
 .provider-dot { width: 7px; height: 7px; background: #77777c; border-radius: 50%; flex: 0 0 7px; }
 .provider-pill[data-state="configured"] .provider-dot { background: #a4a4ab; }
-.provider-pill[data-state="connected"] .provider-dot { background: #f8f8fa; box-shadow: 0 0 7px #ffffff80; }
+.provider-pill[data-state="connected"] .provider-dot { background: #f8f8fa; box-shadow: 0 0 7px #a4ddc880; }
 .provider-pill[data-state="error"] .provider-dot { background: var(--danger); }
 main { width: 100%; max-width: 1460px; margin: auto; padding: 32px clamp(19px, 3.25vw, 51px) 0; }
 .page-heading { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 24px; }
@@ -209,7 +212,7 @@ dialog::backdrop { background: #000a; }
 @media (max-width: 620px) {
   .workspace, main, .editor, .document-grid { min-width: 0; }
   .sidebar { flex-wrap: wrap; }
-  .sidebar nav { flex: 1 1 100%; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; }
+  .sidebar nav { flex: 1 1 100%; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; }
   .nav-item { justify-content: center; min-height: 44px; text-align: center; white-space: normal; }
   .topbar { height: auto; min-height: 48px; padding: 8px 13px; flex-wrap: wrap; }
   .provider-pill { min-height: 38px; max-width: 100%; }
@@ -248,3 +251,12 @@ dialog::backdrop { background: #000a; }
   .assistant-actions > .button { width: 100%; }
   .topbar { gap: 6px; }
 }
+
+/* OSK operations system — mint is reserved for route/state evidence. */
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:.13em;color:var(--quiet);margin-bottom:5px;text-transform:uppercase}.page-heading .eyebrow{color:var(--accent);margin-top:0;font-size:11px}.page-heading h1{letter-spacing:-.055em;font-size:clamp(34px,3.8vw,52px)}
+.workflow{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 18px}.workflow li{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:11px;background:#151617;min-width:0}.workflow li[aria-current=step]{border-color:var(--accent-line);background:#16211e}.step-index{display:grid;place-items:center;min-width:31px;height:31px;border:1px solid var(--strong-line);border-radius:7px;font:600 11px ui-monospace,monospace;color:var(--muted)}.workflow li[aria-current=step] .step-index{background:#243e35;color:var(--accent);border-color:#426b5e}.workflow strong,.workflow small{display:block}.workflow strong{font-size:13px}.workflow small{font-size:11px;color:var(--muted)}
+.provider-pill[data-state=connected] .provider-dot{background:var(--accent)}.scenario-choices{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.scenario-button{border:1px solid #56585a;border-radius:6px;font-size:11px;background:#18191b;color:#e2e3e4;padding:6px 9px;min-height:33px}.scenario-button[aria-pressed=true]{color:var(--accent);background:#20352e;border-color:var(--accent-line)}.scenario-button:hover{border-color:var(--accent)}
+.review-summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;margin-bottom:12px;background:#191a1b}.review-summary strong,.review-summary small{display:block}.review-summary strong{font-size:12px}.review-summary small{font-size:11px;color:var(--muted);margin-top:2px}.field-progress{font-size:11px;white-space:nowrap;color:var(--accent);font-weight:700}.route-badge{background:#1b3029;border-color:var(--accent-line);color:var(--accent)}.route-source{color:var(--muted);font-size:10px;letter-spacing:.015em;margin-bottom:8px}.route-map{min-height:150px; background:radial-gradient(ellipse at 68% 32%,#a4ddc811,transparent 58%),radial-gradient(circle,#ffffff28 .7px, transparent .9px) 0 0 / 15px 15px,#151919}.route-caption{font-size:13px}.route-caption #route-distance{color:var(--accent)}.route-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0 14px}.route-facts>div{border:1px solid var(--line);padding:10px 12px;border-radius:9px;background:#191a1a}.route-facts small,.route-facts strong{display:block}.route-facts small{color:var(--muted);font-size:11px}.route-facts strong{font-size:19px;letter-spacing:-.035em;color:var(--accent);margin-top:4px}.capacity{border:1px solid var(--line);padding:11px 12px;border-radius:9px;margin-bottom:13px}.capacity h3,.cost-heading h3{font-size:13px}.capacity-row{margin-top:8px}.capacity-label,.cost-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--muted)}.capacity-label strong{font-size:11px;color:var(--ink)}.capacity progress{width:100%;height:5px;display:block;margin-top:5px;appearance:none;border:0;border-radius:6px;background:#2c3030;color:var(--accent)}.capacity progress::-webkit-progress-bar{background:#2c3030;border-radius:6px}.capacity progress::-webkit-progress-value{background:var(--accent);border-radius:6px}.capacity progress::-moz-progress-bar{background:var(--accent);border-radius:6px}.cost-heading{padding:0 0 4px;color:var(--ink)}.cost-heading span{color:var(--muted)}
+#cost-lines>div{position:relative;padding-bottom:11px}.cost-bar{height:2px;position:absolute;bottom:2px;left:0;right:0;background:#242a28;border-radius:3px;overflow:hidden}.cost-bar::after{content:'';display:block;width:var(--ratio);height:100%;background:#608e7e}.approval-note{display:flex;gap:7px;align-items:center;font-size:11px;color:var(--muted);margin:0 0 9px}.approval-note .icon{color:var(--accent)}.status-tag{background:#21392f;color:var(--accent)}
+@media(max-width:620px){.workflow{gap:4px;margin-bottom:12px}.workflow li{display:block;padding:8px}.workflow li .step-index{width:26px;height:26px;min-width:0;margin-bottom:6px}.workflow strong{font-size:11px;overflow-wrap:anywhere}.workflow small{display:none}.scenario-button{min-height:44px}.page-heading h1{font-size:34px}.route-facts strong{font-size:17px}.review-summary{padding:9px}.brand small{font-size:8px}.sidebar nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:621px) and (max-width:800px){.sidebar nav{flex-wrap:wrap}.workflow small{font-size:10px}}

@@ -1,27 +1,33 @@
 import { cities, tariff } from './config.js';
 const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Moscow' }).format(new Date());
-const future = new Date(`${today}T00:00:00Z`); future.setUTCDate(future.getUTCDate()+3);
-const sample = { from:'Новосибирск', to:'Омск', cargo:'Картонные коробки', kg:468, m3:6.4, date:future.toISOString().slice(0,10) };
-const text='привет! выгрузка в омске, забирать из новосиба. картонные каробки, веса 468кг, объём 6,4 куба. отправим через три дня';
-const route={ km:642.4, minutes:557, source:'fixture', stops:[sample.from,sample.to], points:[[82.9211,55.0282],[73.3675,54.9849]], shape:[[82.9211,55.0282],[79.7,55.05],[73.3675,54.9849]] };
+const offset=days=>{const d=new Date(today+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10)};
+const scenarios=[
+ {label:'Упаковка · Новосибирск → Омск',scenarioLabel:'Полная заявка',sourceText:'привет! выгрузка в омске, забирать из новосиба. картонные каробки, веса 468кг, объём 6,4 куба. отправим через три дня',from:'Новосибирск',to:'Омск',cargo:'Картонные коробки',kg:468,m3:6.4,days:3},
+ {label:'Книги · назначение не согласовано',scenarioLabel:'Нет назначения',sourceText:'Нужно забрать из Москвы книги, 450 кг, 4 куба, отправление через два дня. Пункт назначения ещё уточняется.',from:'Москва',to:'',cargo:'Книги',kg:450,m3:4,days:2},
+ {label:'Плитка · превышен лимит массы',scenarioLabel:'Перегруз',sourceText:'Из Москвы в Тверь плитка на палетах, 5800 кг и 12 м³, отправка через пять дней.',from:'Москва',to:'Тверь',cargo:'Плитка на палетах',kg:5800,m3:12,days:5}
+];
+const fixtures=[
+ {from:'Новосибирск',to:'Омск',km:642.4,minutes:557,points:[[82.9211,55.0282],[73.3675,54.9849]],shape:[[82.9211,55.0282],[81.1,55.15],[80.4,55.32],[79.7,55.05],[77.55,55.25],[75.2,55.08],[73.3675,54.9849]]},
+ {from:'Москва',to:'Тверь',km:176,minutes:168,points:[[37.6176,55.7558],[35.9119,56.8587]],shape:[[37.6176,55.7558],[37.1,55.93],[36.73,56.1],[36.28,56.38],[35.9119,56.8587]]}
+];
 let records=[]; const drafts=new Map();
 function fail(message, fields, status=400) { const e=new Error(message); e.fields=fields; e.status=status; throw e; }
-const samples=[{...sample,label:'Упаковка · Новосибирск → Омск',days:3},{...sample,to:'',label:'Нет пункта назначения',days:3},{...sample,kg:5800,label:'Превышение массы',days:3}];
 export async function api(url,input) {
  if(url==='/api/config')return {cities,tariff,today,aiConfigured:false,model:'fixture/example:free'};
- if(url==='/samples.json')return samples;
+ if(url==='/samples.json')return scenarios;
  if(url==='/api/requests'&&!input)return records;
- if(url==='/api/extract') { if(input?.consent!==true||input.text.trim()!==text)fail('Выберите подготовленный «Пример текста».'); return {data:sample,unresolved:{},model:'fixture',source:'fixture'}; }
+ if(url==='/api/extract') {const sample=scenarios.find(item=>item.sourceText===input?.text?.trim());if(input?.consent!==true||!sample)fail('Выберите подготовленный «Пример текста».');const {from,to,cargo,kg,m3,days}=sample;const unresolved={};if(!to)unresolved.to='Назначение не указано. Для примера выберите Тверь.';if(kg>tariff.maxKg)unresolved.kg='Масса превышает 5 000 кг. Уточните вес или пересогласуйте заявленные условия.';return {data:{from,to:to||null,cargo,kg,m3,date:offset(days)},unresolved,model:'fixture',source:'fixture'};}
  if(url==='/api/ai/check')fail('Живой OpenRouter доступен только в локальном MVP.');
  if(url==='/api/quote') {
   const data={...input,kg:Number(String(input.kg).replace(',','.')),m3:Number(String(input.m3).replace(',','.'))}; const errors={};
-  if(data.from!==sample.from)errors.from='В этом примере выберите Новосибирск.';
-  if(data.to!==sample.to)errors.to='В этом примере выберите Омск.';
+  if(!fixtures.some(route=>route.from===data.from))errors.from='В сценарии выберите Новосибирск или Москву.';
+  const fixture=fixtures.find(route=>route.from===data.from&&route.to===data.to);if(!fixture)errors.to='Выберите Омск для Новосибирска или Тверь для Москвы.';
   if(!data.cargo.trim()||data.cargo.length>120)errors.cargo='Укажите название груза до 120 символов.';
   if(!(data.kg>0&&data.kg<=tariff.maxKg))errors.kg='Масса от 0 до 5 000 кг.';
   if(!(data.m3>0&&data.m3<=tariff.maxM3))errors.m3='Объём от 0 до 24 м³.';
   const d=new Date(data.date);if(!Number.isFinite(+d)||d.toISOString().slice(0,10)!==data.date||data.date<today)errors.date='Укажите корректную дату не раньше текущей.';
   if(Object.keys(errors).length)fail('Проверьте поля заявки.',errors,422);
+  const route={...fixture,source:'fixture',stops:[fixture.from,fixture.to]};
   const lines=[{label:'Подача машины',amount:tariff.base},{label:`${route.km} км × ${tariff.km} ₽`,amount:Math.round(route.km*tariff.km)},{label:`${data.kg/1000} т × ${tariff.tonne} ₽`,amount:Math.round(data.kg/1000*tariff.tonne)},{label:`${data.m3} м³ × ${tariff.cube} ₽`,amount:Math.round(data.m3*tariff.cube)}];
   const subtotal=lines.reduce((sum,l)=>sum+l.amount,0);if(subtotal<tariff.minimum)lines.push({label:'Доплата до минимума',amount:tariff.minimum-subtotal});
   const result={data,route,lines,total:Math.max(subtotal,tariff.minimum),quoteId:`example-${Date.now()}-${Math.random()}`,quotedAt:new Date().toISOString()}; drafts.set(result.quoteId,result); return result;

@@ -8,6 +8,7 @@ const dateLabel = value => value.split('-').reverse().join('.');
 const timeLabel = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Moscow' });
 
 const icons = {
+  check: '<path d="m5 12 4 4L19 6"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
   tag: '<path d="M20 13l-7 7-10-10V3h7l10 10Z"/><circle cx="7.5" cy="7.5" r="1"/>',
   settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/><circle cx="12" cy="12" r="7"/>',
@@ -109,7 +110,8 @@ function drawRoute(canvas, shape) {
   const rangeX = Math.max(...xs) - minX, rangeY = Math.max(...ys) - minY;
   const scale = Math.min((width - 72) / Math.max(rangeX, .00001), (height - 46) / Math.max(rangeY, .00001));
   const offsetX = (width - rangeX * scale) / 2, offsetY = (height - rangeY * scale) / 2;
-  const points = projected.map(([x, y]) => [(x - minX) * scale + offsetX, (y - minY) * scale + offsetY]);
+  const mirror = projected[0][0] > projected.at(-1)[0];
+  const points = projected.map(([x, y]) => { const screenX=(x - minX) * scale + offsetX; return [mirror ? width-screenX : screenX, (y - minY) * scale + offsetY]; });
   context.lineJoin = 'round';
   context.lineCap = 'round';
   context.beginPath();
@@ -117,18 +119,18 @@ function drawRoute(canvas, shape) {
     if (index === 0) context.moveTo(x, y);
     else context.lineTo(x, y);
   }
-  context.strokeStyle = '#ffffff30';
+  context.strokeStyle = '#8ed0b535';
   context.lineWidth = 9;
   context.stroke();
-  context.strokeStyle = '#dedee0';
+  context.strokeStyle = '#a4ddc8';
   context.lineWidth = 2.8;
   context.stroke();
   for (const [index, [x, y]] of [points[0], points.at(-1)].entries()) {
     context.beginPath();
     context.arc(x, y, 5.2, 0, 2 * Math.PI);
-    context.fillStyle = index ? '#f5f5f7' : '#151517';
+    context.fillStyle = index ? '#a4ddc8' : '#151517';
     context.fill();
-    context.strokeStyle = '#f5f5f7';
+    context.strokeStyle = '#a4ddc8';
     context.lineWidth = 1.8;
     context.stroke();
   }
@@ -149,14 +151,24 @@ function showResult(current) {
   $('route-map').hidden = !current;
   $('route-placeholder').hidden = Boolean(current);
   feedback('save-feedback');
+  $('route-source').textContent = current ? (current.route.source === 'osrm' ? 'Схема маршрута · OpenStreetMap / OSRM' : 'Условная схема · заданные точки') : 'Схема маршрута · ожидает данных';
+  refreshWorkflow(current ? 'quote' : undefined);
   if (!current) return;
   drawRoute($('route-map'), current.route.shape);
-  $('route-stops').textContent = `В пути около ${durationLabel(current.route.minutes)}`;
+  $('route-stops').textContent = 'Время в движении, без погрузки и остановок';
   const mapUrl = new URL('https://www.openstreetmap.org/directions');
   mapUrl.searchParams.set('engine', 'fossgis_osrm_car');
   mapUrl.searchParams.set('route', current.route.points.map(([lon, lat]) => `${lat},${lon}`).join(';'));
   $('open-map').href = mapUrl.href;
-  $('cost-lines').replaceChildren(...current.lines.map(line => costRow(line.label, rub(line.amount))));
+  $('fact-distance').textContent = km(current.route.km);
+  $('fact-duration').textContent = durationLabel(current.route.minutes);
+  $('capacity-lines').replaceChildren(capacityRow('Масса', current.data.kg, config.tariff.maxKg, 'кг'), capacityRow('Объём', current.data.m3, config.tariff.maxM3, 'м³'));
+  $('cost-lines').replaceChildren(...current.lines.map(line => {
+    const row = costRow(line.label, rub(line.amount));
+    const bar = element('span', '', 'cost-bar');
+    bar.style.setProperty('--ratio', Math.min(100, line.amount / current.total * 100) + '%');
+    bar.setAttribute('aria-hidden', 'true'); row.append(bar); return row;
+  }));
   $('quote-total').textContent = rub(current.total);
   $('save').disabled = false;
 }
@@ -166,6 +178,7 @@ function invalidate() {
   result = null;
   showResult(null);
   feedback('form-feedback');
+  refreshWorkflow();
 }
 
 function notify(message) {
@@ -176,6 +189,20 @@ function notify(message) {
   toastTimer = setTimeout(() => { toast.hidden = true; }, 3500);
 }
 
+function refreshWorkflow(stage) {
+  const filled = names.filter(name => $(name).value.trim()).length;
+  $('field-progress').textContent = filled + ' / 6';
+  $('field-status').textContent = filled === 6 ? '6 полей заполнены · требуется сверка оператором' : 'Заполнено ' + filled + ' из 6 · проверьте недостающие данные';
+  const current = stage || (filled ? 'review' : 'input');
+  for (const step of document.querySelectorAll('.workflow li')) {
+    if (step.dataset.step === current) step.setAttribute('aria-current','step'); else step.removeAttribute('aria-current');
+  }
+}
+function capacityRow(label, value, max, unit) {
+  const row=element('div','','capacity-row'); const percent=Math.round(value/max*100);
+  const caption=element('div','','capacity-label'); caption.append(element('span',label),element('strong',value.toLocaleString('ru-RU')+' / '+max.toLocaleString('ru-RU')+' '+unit+' · '+percent+'%'));
+  const bar=element('progress','');bar.max=max;bar.value=value;bar.setAttribute('aria-label',label+' '+percent+'%');row.append(caption,bar);return row;
+}
 function costRow(label, amount) {
   const row = element('div', '');
   row.append(element('dt', label), element('dd', amount));
@@ -186,6 +213,7 @@ function fill(data) {
   invalidate();
   showErrors();
   writeFields(data);
+  refreshWorkflow();
 }
 
 function writeFields(data) {
@@ -403,6 +431,7 @@ $('save').addEventListener('click', async () => {
     const record = await api('/api/requests', { quoteId: current.quoteId });
     if (result === current) {
       invalidate();
+      refreshWorkflow('quote');
       showDocument(record);
     }
     await loadRecords();
@@ -422,8 +451,7 @@ $('save').addEventListener('click', async () => {
 
 $('new-request').addEventListener('click', () => {
   fill({});
-  $('source').value = '';
-  $('ai-consent').checked = false;
+  chooseSource('');
   feedback('ai-feedback');
   $('source').focus({ preventScroll: true });
 });
@@ -451,7 +479,7 @@ $('extract').addEventListener('click', async () => {
     const missing = names.filter(name => !$(name).value || parsed.unresolved[name]).map(name => labels[name]);
     const prefix = parsed.partial ? 'AI не завершил разбор. Резервный разбор по правилам, не ответ AI.' : `Источник: OpenRouter · ${parsed.model}. Проверьте заполненные поля.`;
     const message = missing.length ? `${prefix} Требуется уточнить: ${missing.join(', ')}.` : prefix;
-    feedback('ai-feedback', message);
+    feedback('ai-feedback', message, missing.length > 0);
   } catch (error) {
     feedback('ai-feedback', error.message, true);
   } finally {
@@ -459,13 +487,16 @@ $('extract').addEventListener('click', async () => {
   }
 });
 
-$('text-example').addEventListener('click', () => {
+const defaultText = 'привет! выгрузка в омске, забирать из новосиба. картонные каробки, веса 468кг, объём 6,4 куба. отправим через три дня';
+function chooseSource(text, clearFields = false) {
+  if (clearFields) fill({});
   $('ai-consent').checked = false;
-  $('source').value = 'привет! выгрузка в омске, забирать из новосиба. картонные каробки, веса 468кг, объём 6,4 куба. отправим через три дня';
+  $('source').value = text;
+  for (const candidate of $('scenario-choices').children) candidate.setAttribute('aria-pressed',String(candidate.dataset.source===text));
   feedback('ai-feedback');
-  $('source').focus();
-});
-$('source').addEventListener('input', () => { $('ai-consent').checked = false; feedback('ai-feedback'); });
+}
+$('text-example').addEventListener('click', () => { chooseSource(defaultText); $('source').focus(); });
+$('source').addEventListener('input', () => { $('ai-consent').checked = false; for(const candidate of $('scenario-choices').children)candidate.setAttribute('aria-pressed',String(candidate.dataset.source===$('source').value)); feedback('ai-feedback'); });
 
 $('settings-form').addEventListener('submit', event => {
   event.preventDefault();
@@ -525,17 +556,26 @@ async function initialize() {
       costRow('Лимит массы', `${maxKg.toLocaleString('ru-RU')} кг`),
       costRow('Лимит объёма', `${maxM3} м³`)
     );
+    const sourceScenarios = sampleData.filter(sample => sample.sourceText && sample.scenarioLabel);
+    $('scenario-choices').hidden = !sourceScenarios.length;
+    $('scenario-choices').replaceChildren(...sourceScenarios.map(sample => {
+      const button=element('button',sample.scenarioLabel,'scenario-button');button.type='button';
+      button.dataset.source=sample.sourceText;button.addEventListener('click',()=>chooseSource(sample.sourceText,true));
+      button.setAttribute('aria-pressed','false');return button;
+    }));
     $('samples-list').replaceChildren(...sampleData.map(sample => {
       const button = element('button', sample.label, 'button button-outline');
       button.append(icon('chevron'));
       button.addEventListener('click', () => {
         fill({ ...sample, date: addDays(config.today, sample.days) });
+        if (sample.sourceText) chooseSource(sample.sourceText);
         $('samples-dialog').close();
         $('calculate').focus();
       });
       return button;
     }));
     showProvider();
+    refreshWorkflow();
     await loadRecords();
   } catch (error) {
     feedback('form-feedback', error.message, true);

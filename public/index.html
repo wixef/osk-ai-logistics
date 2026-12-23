@@ -13,15 +13,15 @@
   <div class="shell">
     <aside class="sidebar">
       <a class="brand" href="/" aria-label="OSK AI Logistics">
-        <span class="mark" aria-hidden="true"></span>
-        <span><strong>OSK</strong><small>AI LOGISTICS</small></span>
+        <img class="mark" src="/osk-logistics-mark.svg" alt="" width="42" height="42">
+        <span><strong>OSK</strong><small>STUDIO / AI LOGISTICS</small></span>
       </a>
       <nav aria-label="Основная навигация">
-        <a class="nav-item active" href="#requests" aria-current="page"><span class="icon" data-icon="grid"></span>Заявки</a>
+        <a class="nav-item active" href="#requests" aria-current="page"><span class="icon" data-icon="grid"></span>Рабочее место</a><a class="nav-item" href="#registry-title"><span class="icon" data-icon="layers"></span>Реестр</a>
         <button class="nav-item" id="tariff-open"><span class="icon" data-icon="tag"></span>Тарифы</button>
         <button class="nav-item" id="settings-open"><span class="icon" data-icon="settings"></span>Настройки AI</button>
       </nav>
-      <div class="sidebar-footer"><span class="icon" data-icon="pin"></span><span>Перевозки по России</span></div>
+      <div class="sidebar-footer"><span class="icon" data-icon="pin"></span><span>AI под контролем человека</span></div>
     </aside>
     <div class="workspace" id="requests">
       <header class="topbar">
@@ -30,10 +30,10 @@
       </header>
       <main>
         <div class="page-heading">
-          <div><h1>Заявки на перевозку</h1><p>Маршрут, расчёт стоимости и КП для каждой отправки.</p></div>
+          <div><p class="eyebrow">РАБОЧЕЕ ПРОСТРАНСТВО / 02</p><h1>Управление перевозками.</h1><p>От сообщения клиента до проверенного расчёта и коммерческого предложения.</p></div>
           <a class="button button-dark" href="#editor" id="new-request"><span class="icon" data-icon="plus"></span>Новая заявка</a>
         </div>
-        <div class="overview" aria-label="Сводка реестра">
+        <ol class="workflow" aria-label="Этапы работы"><li data-step="input" aria-current="step"><span class="step-index">01</span><div><strong>Заявка</strong><small>Ввод / извлечение данных</small></div></li><li data-step="review"><span class="step-index">02</span><div><strong>Сверка</strong><small>Проверка оператором</small></div></li><li data-step="quote"><span class="step-index">03</span><div><strong>Маршрут и КП</strong><small>Расчёт и подтверждение</small></div></li></ol><div class="overview" aria-label="Сводка реестра">
           <div class="metric"><span class="metric-icon"><span class="icon" data-icon="layers"></span></span><div><span>Заявки в реестре</span><strong id="metric-count">—</strong></div></div>
           <div class="metric"><span class="metric-icon"><span class="icon" data-icon="file"></span></span><div><span>Сохранённые КП</span><strong id="metric-docs">—</strong></div></div>
           <div class="metric"><span class="metric-icon"><span class="icon" data-icon="map"></span></span><div><span>Города в справочнике</span><strong id="metric-cities">—</strong></div></div>
@@ -41,7 +41,7 @@
         <div class="editor" id="editor">
           <section class="card input-card" aria-labelledby="form-title">
             <div class="card-heading">
-              <h2 id="form-title">Новая заявка</h2>
+              <div><p class="eyebrow">01 / ДАННЫЕ ПЕРЕВОЗКИ</p><h2 id="form-title">Новая заявка</h2></div>
               <button class="button button-outline" id="samples-open" type="button"><span class="icon" data-icon="layers"></span>Примеры</button>
             </div>
             <section class="assistant" aria-labelledby="assistant-title">
@@ -49,14 +49,14 @@
                 <span class="assistant-icon"><span class="icon" data-icon="spark"></span></span>
                 <div><h3 id="assistant-title">AI-разбор заявки</h3><p>Вставьте обезличенный текст заявки.</p></div>
               </div>
-              <div class="assistant-content">
+              <div class="assistant-content"><div id="scenario-choices" class="scenario-choices" aria-label="Примеры исходных сообщений" hidden></div>
                 <label class="sr-only" for="source">Исходный текст заявки</label>
                 <textarea id="source" rows="3" maxlength="3000" placeholder="привет, из новосиба в омск завтра. упаковка, 468 кг и 6,4 куба"></textarea>
                 <label class="consent-label"><input id="ai-consent" type="checkbox"> Разрешаю отправить этот обезличенный текст в OpenRouter.</label><div class="assistant-actions"><button class="button button-dark" type="button" id="extract"><span class="icon" data-icon="spark"></span>Заполнить поля</button><button class="text-button" type="button" id="text-example">Пример текста</button></div>
                 <p class="feedback" id="ai-feedback" role="status"></p>
               </div>
             </section>
-            <form id="request-form" novalidate>
+            <form id="request-form" novalidate><div class="review-summary"><div><strong>Проверка исходных данных</strong><small id="field-status" aria-live="polite">Заполнено 0 из 6</small></div><span class="field-progress" id="field-progress" aria-hidden="true">0 / 6</span></div>
               <div class="field-grid">
                 <div class="city-field"><label for="from">Откуда</label><input id="from" name="from" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="cities-from" aria-describedby="error-from" autocomplete="off" placeholder="Город отправления" maxlength="200" required><ul id="cities-from" class="city-options" role="listbox" aria-label="Города отправления" hidden></ul><span class="field-error" id="error-from"></span></div>
                 <div class="city-field"><label for="to">Куда</label><input id="to" name="to" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="cities-to" aria-describedby="error-to" autocomplete="off" placeholder="Город назначения" maxlength="200" required><ul id="cities-to" class="city-options" role="listbox" aria-label="Города назначения" hidden></ul><span class="field-error" id="error-to"></span></div>
@@ -71,7 +71,7 @@
           </section>
           <section class="card result-card" aria-labelledby="quote-title">
             <div class="route-header">
-              <div class="route-heading"><h2 id="quote-title">Маршрут и стоимость</h2><span class="route-badge"><span class="icon" data-icon="route"></span>Автомаршрут</span></div>
+              <div class="route-heading"><div><p class="eyebrow">02 / РАСЧЁТ ПЕРЕВОЗКИ</p><h2 id="quote-title">Маршрут и стоимость</h2></div><span class="route-badge"><span class="icon" data-icon="route"></span>Автомаршрут</span></div>
               <div class="route-map">
                 <canvas width="620" height="185" id="route-map" aria-hidden="true" hidden></canvas>
                 <div class="route-diagram" id="route-placeholder" aria-hidden="true">
@@ -80,22 +80,22 @@
                   <span class="route-pin end"><span class="icon" data-icon="flag"></span></span>
                 </div>
               </div>
-              <div class="route-caption"><span id="route-from">Отправление</span><span id="route-distance"></span><span id="route-to">Назначение</span></div>
+              <p id="route-source" class="route-source">Схема маршрута · ожидает данных</p><div class="route-caption"><span id="route-from">Отправление</span><span id="route-distance"></span><span id="route-to">Назначение</span></div>
             </div>
             <div id="result" class="result-body" aria-live="polite">
               <div id="result-empty" class="empty-result"><span class="empty-icon"><span class="icon" data-icon="route"></span></span><strong>Расчёта пока нет</strong><p>Заполните заявку и нажмите «Рассчитать».</p></div>
               <div id="result-data" hidden>
                 <div class="route-meta"><p id="route-stops" class="stops"></p><a id="open-map" target="_blank" rel="noopener">На карте <span class="icon" data-icon="external"></span></a></div>
-                <dl class="cost-lines" id="cost-lines"></dl>
-                <div class="total"><span>Расчётная стоимость (пример ставок)</span><strong id="quote-total"></strong></div>
-                <button class="button button-primary save-button" id="save" type="button"><span class="icon" data-icon="file"></span>Подтвердить и сохранить КП<span class="icon" data-icon="arrow"></span></button>
+                <div class="route-facts"><div><small>Расстояние</small><strong id="fact-distance">—</strong></div><div><small>В движении</small><strong id="fact-duration">—</strong></div></div><section class="capacity"><h3>Загрузка машины</h3><div id="capacity-lines"></div></section><div class="cost-heading"><h3>Структура тарифа</h3><span>₽</span></div><dl class="cost-lines" id="cost-lines"></dl>
+                <div class="total"><span>Расчётная стоимость</span><strong id="quote-total"></strong></div>
+                <p class="approval-note"><span class="icon" data-icon="check"></span> КП сохранится только после подтверждения оператором.</p><button class="button button-primary save-button" id="save" type="button"><span class="icon" data-icon="file"></span>Подтвердить и сохранить КП<span class="icon" data-icon="arrow"></span></button>
                 <p class="feedback" id="save-feedback" role="status"></p>
               </div>
             </div>
           </section>
         </div>
         <section class="card registry" aria-labelledby="registry-title">
-          <div class="card-heading"><div><h2 id="registry-title">Реестр заявок</h2><p>Откройте заявку, чтобы посмотреть КП и историю статусов.</p></div><span class="registry-count" id="registry-count">—</span></div>
+          <div class="card-heading"><div><p class="eyebrow">03 / ПОДТВЕРЖДЁННЫЕ ЗАЯВКИ</p><h2 id="registry-title">Реестр заявок</h2><p>Откройте заявку, чтобы посмотреть КП и историю статусов.</p></div><span class="registry-count" id="registry-count">—</span></div>
           <div class="table-wrap">
             <table><thead><tr><th>Заявка</th><th>Маршрут</th><th>Отправление</th><th>Стоимость</th><th>Статус</th><th><span class="sr-only">Действие</span></th></tr></thead><tbody id="records"></tbody></table>
             <p class="registry-empty" id="registry-empty" role="status">Загружаем реестр…</p>

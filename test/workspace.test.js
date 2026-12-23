@@ -32,3 +32,13 @@ test('Pages assets use repository-relative URLs and scenario has no network prov
   assert.doesNotMatch(js,/await fetch\(/);
   assert.match(html,/Интерактивный сценарий/); assert.doesNotMatch(html,/DEMO|демо/i);
 });
+
+test('prepared missing-destination and overload scenarios require human correction', async () => {
+ const samples=await api('/samples.json'); assert.equal(samples.length,3);
+ const incomplete=await api('/api/extract',{text:samples[1].sourceText,consent:true});assert.equal(incomplete.data.to,null);assert.ok(incomplete.unresolved.to);
+ await assert.rejects(api('/api/quote',incomplete.data),e=>e.status===422&&Boolean(e.fields.to));
+ const resolved=await api('/api/quote',{...incomplete.data,to:'Тверь'});assert.equal(resolved.route.source,'fixture');assert.equal(resolved.route.km,176);assert.equal(resolved.total,11468);
+ const overloaded=await api('/api/extract',{text:samples[2].sourceText,consent:true});assert.ok(overloaded.unresolved.kg);
+ await assert.rejects(api('/api/quote',overloaded.data),e=>e.status===422&&Boolean(e.fields.kg));
+ const corrected=await api('/api/quote',{...overloaded.data,kg:4800});assert.equal(corrected.total,14276);
+});
