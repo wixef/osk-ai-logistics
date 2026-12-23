@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title desc">
+  <title id="title">OSK AI Logistics — Dispatch Workspace</title>
+  <desc id="desc">Monochrome OSK Logistics mark and route diagram</desc>
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".65" fill="#343434"/></pattern>
+    <linearGradient id="shade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#191919"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+  </defs>
+  <rect x="1" y="1" width="1198" height="298" rx="25" fill="url(#shade)" stroke="#414141" stroke-width="2"/>
+  <path d="M760 1H1174Q1199 1 1199 26V274Q1199 299 1174 299H760Z" fill="url(#grid)"/>
+  <path d="M744 32V268" stroke="#333333"/>
+  <g transform="translate(46 51)">
+    <rect width="74" height="74" rx="17" fill="#161616" stroke="#565656" stroke-width="2"/>
+    <path d="M19 50 36 18 55 53H36" fill="none" stroke="#eeeeee" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="19" cy="50" r="5.6" fill="#161616" stroke="#eeeeee" stroke-width="3.4"/>
+    <circle cx="36" cy="53" r="4.8" fill="#eeeeee"/>
+    <path d="M45 24h9m-4.5-4.5v9" stroke="#8e8e8e" stroke-width="2.3" stroke-linecap="round"/>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="142" y="77" font-size="14" font-weight="700" letter-spacing="3" fill="#a8a8a8">OSK STUDIO  /  APPLIED AI  /  02</text>
+    <text x="138" y="119" font-size="33" font-weight="800" letter-spacing="-1.6" fill="#ffffff">OSK AI LOGISTICS</text>
+    <text x="46" y="184" font-size="36" font-weight="700" letter-spacing="-1.5" fill="#eeeeee">From request to quotation.</text>
+    <text x="47" y="219" font-size="19" fill="#bdbdbd">AI extraction · Route calculation · Human approval</text>
+    <text x="47" y="260" font-size="12" font-weight="700" letter-spacing="2" fill="#8c8c8c">DISPATCH WORKSPACE</text>
+    <text x="791" y="77" font-size="12" letter-spacing="2" fill="#9d9d9d">01  REQUEST</text>
+    <text x="982" y="226" font-size="12" letter-spacing="2" fill="#9d9d9d">03  QUOTATION</text>
+  </g>
+  <path d="M813 117 860 117 892 151 962 151 998 113 1056 113 1119 173" fill="none" stroke="#3b3b3b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M813 117 860 117 892 151 962 151 998 113 1056 113 1119 173" fill="none" stroke="#e3e3e3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="813" cy="117" r="6" fill="#191919" stroke="#eeeeee" stroke-width="2"/>
+  <circle cx="962" cy="151" r="9" fill="#191919" stroke="#969696" stroke-width="2"/>
+  <circle cx="1119" cy="173" r="7" fill="#eeeeee"/>
+</svg>
