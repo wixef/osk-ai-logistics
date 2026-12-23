@@ -15,12 +15,12 @@ const date=new Date(`${localDate()}T00:00:00Z`);date.setUTCDate(date.getUTCDate(
 const fixture={from:'Новосибирск',to:'Омск',cargo:'Картонные коробки',kg:468,m3:6.4,date:date.toISOString().slice(0,10)};
 const points=[[82.9211,55.0282],[73.3675,54.9849]];
 const server=createServer({store:join(dir,'requests.json'),key:'fixture-not-a-secret',fetcher:async()=>Response.json({model:'fixture/model:free',choices:[{message:{content:JSON.stringify(fixture)}}]}),routeBetween:async()=>({source:'osrm',km:642.4,minutes:557,stops:[fixture.from,fixture.to],points,shape:points})});
-const assets=new Set(['index.html','app.js','styles.css','config.js','demo-api.js','osk-logistics-mark.svg']);
-const demo=httpServer(async(req,res)=>{const name=req.url?.replace(/^\/demo\//,'')||'index.html';if(!assets.has(name)){res.writeHead(404).end();return;}const contentType={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml'}[extname(name)];res.writeHead(200,{'Content-Type':contentType}).end(await readFile(new URL(`../docs/demo/${name}`,import.meta.url)));});
+const assets=new Set(['index.html','app.js','styles.css','config.js','workspace-api.js','osk-logistics-mark.svg']);
+const workspace=httpServer(async(req,res)=>{const name=req.url?.replace(/^\/workspace\//,'')||'index.html';if(!assets.has(name)){res.writeHead(404).end();return;}const contentType={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml'}[extname(name)];res.writeHead(200,{'Content-Type':contentType}).end(await readFile(new URL(`../docs/workspace/${name}`,import.meta.url)));});
 const listen=async s=>{await new Promise((ok,fail)=>{s.once('error',fail);s.listen(0,'127.0.0.1',ok);});return `http://127.0.0.1:${s.address().port}`;};
 let browser;
 try {
- const urls=[['demo',`${await listen(demo)}/demo/`],['local',`${await listen(server)}/`]];
+ const urls=[['workspace',`${await listen(workspace)}/workspace/`],['local',`${await listen(server)}/`]];
  browser=await chromium.launch();
  for(const [mode,url] of urls) for(const width of [320,360,375,390,430,1280]) {
   const mobile=width<=430;
@@ -44,4 +44,4 @@ try {
    console.log(`${mode} ${width}px: viewport=${baseline.join('/')}, dialog=${result.dialogWidth}/${result.dialogScroll}, iframe=${result.frameWidth}/${result.frameScroll}, scenario=OK`);
   } finally { await page.close(); }
  }
-} finally { await browser?.close();for(const s of [server,demo])if(s.listening)await new Promise(ok=>s.close(ok));await rm(dir,{recursive:true,force:true}); }
+} finally { await browser?.close();for(const s of [server,workspace])if(s.listening)await new Promise(ok=>s.close(ok));await rm(dir,{recursive:true,force:true}); }

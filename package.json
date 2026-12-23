@@ -9,6 +9,6 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env server.js",
     "test": "node --test",
-    "build:demo": "node scripts/build-demo.js"
+    "build:workspace": "node scripts/build-workspace.js"
   }
 }

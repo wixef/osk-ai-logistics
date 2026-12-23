@@ -33,7 +33,7 @@ function documentHtml(record) {
   <dt>Груз</dt><dd>${escapeHtml(data.cargo)}</dd><dt>Масса и объём</dt><dd>${data.kg.toLocaleString('ru-RU')} кг · ${data.m3.toLocaleString('ru-RU')} м³</dd>
   <dt>Дата отправления</dt><dd>${documentDate(data.date)}</dd></dl>
   <table aria-label="Расчёт стоимости"><tbody>${lines.map(line => `<tr><td>${escapeHtml(line.label)}</td><td>${rub(line.amount)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Итого</td><td>${rub(total)}</td></tr></tfoot></table>
-  <small>Расчётное предложение; демонстрационные ставки, если не заменены ставками перевозчика. Не является подтверждённым тарифом перевозчика.</small><small>${note}</small></body></html>`;
+  <small>Расчётное предложение; расчётные ставки, если не заменены ставками перевозчика. Не является подтверждённым тарифом перевозчика.</small><small>${note}</small></body></html>`;
 }
 
 function respond(res, status, type, body, extra = {}) {

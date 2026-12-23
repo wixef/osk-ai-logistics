@@ -1,4 +1,4 @@
-import { api, documentUrl } from './demo-api.js';
+import { api, documentUrl } from './workspace-api.js';
 const $ = id => document.getElementById(id);
 const form = $('request-form');
 const names = ['from', 'to', 'cargo', 'kg', 'm3', 'date'];
@@ -307,7 +307,7 @@ function showDocument(record) {
   $('document-dialog').showModal();
 }
 
-function showProvider() { $('provider-label').textContent = 'DEMO · без AI'; return;
+function showProvider() { $('provider-label').textContent = 'Тестовые данные'; return;
   const state = model === aiCheck.model ? aiCheck.state : '';
   $('provider-open').dataset.state = state || (config?.aiConfigured ? 'configured' : '');
   $('provider-label').textContent = {
@@ -317,7 +317,7 @@ function showProvider() { $('provider-label').textContent = 'DEMO · без AI';
   }[$('provider-open').dataset.state] ?? 'OpenRouter';
 }
 
-function settings() { notify('OpenRouter доступен в локальном MVP, не в статическом демо.'); return;
+function settings() { notify('Подключение OpenRouter доступно в локальной версии.'); return;
   if (!config) return;
   $('model').value = model;
   $('settings-note').textContent = config.aiConfigured
@@ -354,7 +354,7 @@ form.addEventListener('submit', async event => {
   result = null;
   showResult(null);
   showErrors();
-  feedback('form-feedback', 'Рассчитываем по учебному расстоянию…');
+  feedback('form-feedback', 'Рассчитываем по условному расстоянию…');
   try {
     const calculated = await api('/api/quote', Object.fromEntries(new FormData(form)));
     if (revision !== snapshot) return;
@@ -418,7 +418,7 @@ $('extract').addEventListener('click', async () => {
   feedback('ai-feedback', 'Загружаем фиксированный пример…');
   try {
     if (!text) throw new Error('Введите текст заявки.');
-    if (!$('ai-consent').checked) throw new Error('Подтвердите демонстрационный режим.');
+    if (!$('ai-consent').checked) throw new Error('Подтвердите использование подготовленного примера.');
     const parsed = await api('/api/extract', { text, model: requestedModel, consent: true });
     $('ai-consent').checked = false;
     aiCheck = { model: requestedModel, state: parsed.partial ? 'error' : 'connected' };
