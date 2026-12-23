@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101011">
+  <title>Заявки на перевозку · OSK AI Logistics</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" href="/osk-logistics-mark.svg" type="image/svg+xml">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="OSK AI Logistics">
+        <span class="mark" aria-hidden="true"></span>
+        <span><strong>OSK</strong><small>AI LOGISTICS</small></span>
+      </a>
+      <nav aria-label="Основная навигация">
+        <a class="nav-item active" href="#requests" aria-current="page"><span class="icon" data-icon="grid"></span>Заявки</a>
+        <button class="nav-item" id="tariff-open"><span class="icon" data-icon="tag"></span>Тарифы</button>
+        <button class="nav-item" id="settings-open"><span class="icon" data-icon="settings"></span>Настройки AI</button>
+      </nav>
+      <div class="sidebar-footer"><span class="icon" data-icon="pin"></span><span>Перевозки по России</span></div>
+    </aside>
+    <div class="workspace" id="requests">
+      <header class="topbar">
+        <div class="breadcrumb"><span>OSK Studio</span><span class="slash">/</span><strong>AI Logistics</strong></div>
+        <button class="provider-pill" id="provider-open"><span class="provider-dot"></span><span id="provider-label">OpenRouter</span><span class="icon" data-icon="chevron"></span></button>
+      </header>
+      <main>
+        <div class="page-heading">
+          <div><h1>Заявки на перевозку</h1><p>Маршрут, расчёт стоимости и КП для каждой отправки.</p></div>
+          <a class="button button-dark" href="#editor" id="new-request"><span class="icon" data-icon="plus"></span>Новая заявка</a>
+        </div>
+        <div class="overview" aria-label="Сводка реестра">
+          <div class="metric"><span class="metric-icon"><span class="icon" data-icon="layers"></span></span><div><span>Заявки в реестре</span><strong id="metric-count">—</strong></div></div>
+          <div class="metric"><span class="metric-icon"><span class="icon" data-icon="file"></span></span><div><span>Сохранённые КП</span><strong id="metric-docs">—</strong></div></div>
+          <div class="metric"><span class="metric-icon"><span class="icon" data-icon="map"></span></span><div><span>Города в справочнике</span><strong id="metric-cities">—</strong></div></div>
+        </div>
+        <div class="editor" id="editor">
+          <section class="card input-card" aria-labelledby="form-title">
+            <div class="card-heading">
+              <h2 id="form-title">Новая заявка</h2>
+              <button class="button button-outline" id="samples-open" type="button"><span class="icon" data-icon="layers"></span>Примеры</button>
+            </div>
+            <section class="assistant" aria-labelledby="assistant-title">
+              <div class="assistant-header">
+                <span class="assistant-icon"><span class="icon" data-icon="spark"></span></span>
+                <div><h3 id="assistant-title">AI-разбор заявки</h3><p>Вставьте обезличенный текст заявки.</p></div>
+              </div>
+              <div class="assistant-content">
+                <label class="sr-only" for="source">Исходный текст заявки</label>
+                <textarea id="source" rows="3" maxlength="3000" placeholder="привет, из новосиба в омск завтра. упаковка, 468 кг и 6,4 куба"></textarea>
+                <label class="consent-label"><input id="ai-consent" type="checkbox"> Разрешаю отправить этот обезличенный текст в OpenRouter.</label><div class="assistant-actions"><button class="button button-dark" type="button" id="extract"><span class="icon" data-icon="spark"></span>Заполнить поля</button><button class="text-button" type="button" id="text-example">Пример текста</button></div>
+                <p class="feedback" id="ai-feedback" role="status"></p>
+              </div>
+            </section>
+            <form id="request-form" novalidate>
+              <div class="field-grid">
+                <div class="city-field"><label for="from">Откуда</label><input id="from" name="from" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="cities-from" aria-describedby="error-from" autocomplete="off" placeholder="Город отправления" maxlength="200" required><ul id="cities-from" class="city-options" role="listbox" aria-label="Города отправления" hidden></ul><span class="field-error" id="error-from"></span></div>
+                <div class="city-field"><label for="to">Куда</label><input id="to" name="to" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="cities-to" aria-describedby="error-to" autocomplete="off" placeholder="Город назначения" maxlength="200" required><ul id="cities-to" class="city-options" role="listbox" aria-label="Города назначения" hidden></ul><span class="field-error" id="error-to"></span></div>
+                <label class="full" for="cargo">Груз <input id="cargo" name="cargo" maxlength="120" placeholder="Например, картонная упаковка" required aria-describedby="error-cargo"><span class="field-error" id="error-cargo"></span></label>
+                <label for="kg">Масса, кг <input id="kg" name="kg" inputmode="decimal" placeholder="0" required aria-describedby="error-kg"><span class="field-error" id="error-kg"></span></label>
+                <label for="m3">Объём, м³ <input id="m3" name="m3" inputmode="decimal" placeholder="0" required aria-describedby="error-m3"><span class="field-error" id="error-m3"></span></label>
+                <label class="full date-field" for="date">Дата отправления <input id="date" name="date" type="date" required aria-describedby="error-date"><span class="field-error" id="error-date"></span></label>
+              </div>
+              <div class="form-footer"><span><span class="icon" data-icon="info"></span>До 5 000 кг и 24 м³</span><button class="button button-primary" id="calculate" type="submit"><span class="icon" data-icon="calculator"></span>Рассчитать<span class="icon" data-icon="arrow"></span></button></div>
+              <p class="feedback" id="form-feedback" role="status"></p>
+            </form>
+          </section>
+          <section class="card result-card" aria-labelledby="quote-title">
+            <div class="route-header">
+              <div class="route-heading"><h2 id="quote-title">Маршрут и стоимость</h2><span class="route-badge"><span class="icon" data-icon="route"></span>Автомаршрут</span></div>
+              <div class="route-map">
+                <canvas width="620" height="185" id="route-map" aria-hidden="true" hidden></canvas>
+                <div class="route-diagram" id="route-placeholder" aria-hidden="true">
+                  <span class="route-pin"><span class="icon" data-icon="pin"></span></span>
+                  <span class="route-track"></span>
+                  <span class="route-pin end"><span class="icon" data-icon="flag"></span></span>
+                </div>
+              </div>
+              <div class="route-caption"><span id="route-from">Отправление</span><span id="route-distance"></span><span id="route-to">Назначение</span></div>
+            </div>
+            <div id="result" class="result-body" aria-live="polite">
+              <div id="result-empty" class="empty-result"><span class="empty-icon"><span class="icon" data-icon="route"></span></span><strong>Расчёта пока нет</strong><p>Заполните заявку и нажмите «Рассчитать».</p></div>
+              <div id="result-data" hidden>
+                <div class="route-meta"><p id="route-stops" class="stops"></p><a id="open-map" target="_blank" rel="noopener">На карте <span class="icon" data-icon="external"></span></a></div>
+                <dl class="cost-lines" id="cost-lines"></dl>
+                <div class="total"><span>Расчётная стоимость (пример ставок)</span><strong id="quote-total"></strong></div>
+                <button class="button button-primary save-button" id="save" type="button"><span class="icon" data-icon="file"></span>Подтвердить и сохранить КП<span class="icon" data-icon="arrow"></span></button>
+                <p class="feedback" id="save-feedback" role="status"></p>
+              </div>
+            </div>
+          </section>
+        </div>
+        <section class="card registry" aria-labelledby="registry-title">
+          <div class="card-heading"><div><h2 id="registry-title">Реестр заявок</h2><p>Откройте заявку, чтобы посмотреть КП и историю статусов.</p></div><span class="registry-count" id="registry-count">—</span></div>
+          <div class="table-wrap">
+            <table><thead><tr><th>Заявка</th><th>Маршрут</th><th>Отправление</th><th>Стоимость</th><th>Статус</th><th><span class="sr-only">Действие</span></th></tr></thead><tbody id="records"></tbody></table>
+            <p class="registry-empty" id="registry-empty" role="status">Загружаем реестр…</p>
+          </div>
+        </section>
+        <footer class="workspace-footer"><span>OSK Studio / AI Logistics</span><span><a href="https://project-osrm.org/" target="_blank" rel="noopener">OSRM</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://github.com/hflabs/city" target="_blank" rel="noopener">DaData</a></span></footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="samples-dialog">
+    <div class="dialog-heading"><div><h2>Примеры заявок</h2><p>Выберите пример, чтобы заполнить форму.</p></div><button class="icon-button close-dialog" type="button" aria-label="Закрыть"><span class="icon" data-icon="close"></span></button></div>
+    <div class="samples-list" id="samples-list"></div>
+  </dialog>
+  <dialog id="tariff-dialog">
+    <div class="dialog-heading"><div><h2>Тарифы</h2><p>Настраиваемые демонстрационные ставки. Расчёт по дорожному маршруту между центрами городов. Окончательная ставка зависит от адресов и условий перевозки.</p></div><button class="icon-button close-dialog" type="button" aria-label="Закрыть"><span class="icon" data-icon="close"></span></button></div>
+    <dl class="cost-lines" id="tariff-lines"></dl>
+  </dialog>
+  <dialog id="settings-dialog">
+    <div class="dialog-heading"><div><h2>Подключение OpenRouter</h2><p>При разборе исходный текст передаётся выбранной модели. Поля можно проверить перед расчётом.</p></div><button class="icon-button close-dialog" type="button" aria-label="Закрыть"><span class="icon" data-icon="close"></span></button></div>
+    <p class="settings-note" id="settings-note"></p>
+    <form id="settings-form" class="settings-form">
+      <label for="model">Бесплатная модель OpenRouter (:free)<input id="model" name="model" maxlength="120" required placeholder="nvidia/nemotron-3.5-super-vl:free"></label>
+      <p class="feedback" id="settings-feedback" role="status"></p>
+      <div class="dialog-actions"><button class="button button-outline" id="check-ai" type="button">Проверить подключение</button><button class="button button-primary" type="submit">Выбрать модель</button></div>
+    </form>
+  </dialog>
+  <dialog id="document-dialog" class="document-dialog">
+    <div class="dialog-heading"><div><h2>Коммерческое предложение</h2><p id="document-id"></p></div><button class="icon-button close-dialog" type="button" aria-label="Закрыть"><span class="icon" data-icon="close"></span></button></div>
+    <div class="document-grid">
+      <iframe id="preview" title="Предпросмотр коммерческого предложения"></iframe>
+      <section><h3>История статусов</h3><ol class="timeline" id="history"></ol></section>
+    </div>
+    <div class="dialog-actions"><a class="button button-outline" id="open-document" target="_blank" rel="noopener">Открыть для печати</a><a class="button button-primary" id="download"><span class="icon" data-icon="download"></span>Скачать КП</a></div>
+  </dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>

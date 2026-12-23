@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+data/
+node_modules/
+.DS_Store
+
+00-OSK-Common.md
+02-OSK-AI-Logistics.md
+docs/*.jpg
