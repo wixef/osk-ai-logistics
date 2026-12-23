@@ -15,7 +15,7 @@ const assets = new Map([
   ['/app.js', ['app.js', 'text/javascript']], ['/samples.json', ['samples.json', 'application/json']],
   ['/osk-logistics-mark.svg', ['osk-logistics-mark.svg', 'image/svg+xml']]
 ]);
-const css = "body{font:15px system-ui;color:#171717;max-width:760px;margin:48px auto;padding:0 24px}header{border-bottom:3px solid #171717;padding-bottom:22px}h1{font-size:30px;margin:10px 0}dl{display:grid;grid-template-columns:minmax(90px,145px) 1fr;gap:12px;margin:25px 0}dd{margin:0}table{width:100%;border-collapse:collapse}td{padding:9px 0;border-bottom:1px solid #ddd}td:last-child{text-align:right}tfoot{font-weight:bold;font-size:19px}small{display:block;color:#444;margin-top:22px}@media print{body{margin:0 auto}}";
+const css = "body{font:15px system-ui;color:#171717;max-width:760px;margin:48px auto;padding:0 24px}header{border-bottom:3px solid #171717;padding-bottom:22px}h1{font-size:30px;margin:10px 0}dl{display:grid;grid-template-columns:minmax(90px,145px) 1fr;gap:12px;margin:25px 0}dd{margin:0}table{width:100%;border-collapse:collapse}td{padding:9px 0;border-bottom:1px solid #ddd}td:last-child{text-align:right}tfoot{font-weight:bold;font-size:19px}small{display:block;color:#444;margin-top:22px}@media(max-width:420px){body{margin:20px auto;padding:0 12px}h1{font-size:22px;overflow-wrap:anywhere}dl{grid-template-columns:1fr;gap:4px}dd{margin:0 0 10px;overflow-wrap:anywhere}td{overflow-wrap:anywhere}td+td{white-space:nowrap;padding-left:8px}}@media print{body{margin:0 auto}}";
 const escapeHtml = value => String(value).replace(/[&<>"']/g, character => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[character]);

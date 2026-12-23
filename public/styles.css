@@ -137,7 +137,7 @@ input::placeholder, textarea::placeholder { color: #a0a0a5; }
 .registry { margin-top: 15px; overflow: hidden; }
 .registry .card-heading { padding: 16px 19px; }
 .registry-count { border-radius: 5px; padding: 3px 7px; border: 1px solid #404047; color: #dddde0; background: #222225; font-size: 12px; }
-.table-wrap { overflow-x: auto; }
+.table-wrap { position: relative; overflow-x: auto; }
 table { width: 100%; min-width: 630px; border-collapse: collapse; text-align: left; }
 th, td { padding: 9px 13px; border-top: 1px solid var(--line); font-size: 12px; }
 th:first-child, td:first-child { padding-left: 19px; }
@@ -193,7 +193,7 @@ dialog::backdrop { background: #000a; }
   .metric-icon { width: 26px; height: 26px; flex-basis: 26px; border-radius: 5px; }
   .metric div { font-size: 10px; }
   .metric strong { font-size: 18px; }
-  .editor, .document-grid { grid-template-columns: 1fr; }
+  .editor, .document-grid { grid-template-columns: minmax(0, 1fr); }
   .nav-item .icon { display: none; }
   .input-card, .route-header, .result-body { padding-inline: 12px; }
   .card-heading .button { font-size: 12px; }
@@ -204,4 +204,47 @@ dialog::backdrop { background: #000a; }
 
 .consent-label {display:flex; align-items:flex-start; gap:8px; margin-top:10px; font-size:12px; color:inherit;} .consent-label input {width:16px; height:16px; flex:none; margin:0;}
 
-@media (max-width: 420px) { .sidebar { flex-wrap:wrap; } .sidebar nav {flex-wrap:wrap;} .overview {grid-template-columns:repeat(3,minmax(0,1fr));} .editor,.document-grid {grid-template-columns:minmax(0,1fr);} .topbar {padding-inline:13px;} }
+/* Phone: prevent the visually hidden table header from escaping its scroll area,
+   and replace horizontal table scrolling with individually actionable records. */
+@media (max-width: 620px) {
+  .workspace, main, .editor, .document-grid { min-width: 0; }
+  .sidebar { flex-wrap: wrap; }
+  .sidebar nav { flex: 1 1 100%; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; }
+  .nav-item { justify-content: center; min-height: 44px; text-align: center; white-space: normal; }
+  .topbar { height: auto; min-height: 48px; padding: 8px 13px; flex-wrap: wrap; }
+  .provider-pill { min-height: 38px; max-width: 100%; }
+  .overview { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .metric div { font-size: 11px; overflow-wrap: anywhere; min-width: 0; }
+  input:not([type="checkbox"]), textarea { font-size: 16px; min-height: 44px; }
+  label { font-size: 13px; }
+  .consent-label input { min-height: 0; width: 20px; height: 20px; }
+  .button, .assistant-actions .button, .card-heading .button { min-height: 44px; white-space: normal; }
+  .text-button { min-height: 44px; }
+  .assistant-header > div, .feedback { min-width: 0; overflow-wrap: anywhere; }
+  .form-footer { flex-wrap: wrap; }
+  .form-footer .button { width: 100%; }
+  .route-heading { flex-wrap: wrap; }
+  .save-button { text-align: left; padding-block: 8px; }
+  .total { flex-wrap: wrap; }
+  .registry .card-heading { padding: 14px; }
+  .table-wrap { padding: 0 12px 12px; }
+  .registry table, .registry tbody { display: block; min-width: 0; width: 100%; }
+  .registry thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  .registry tbody tr { display: grid; grid-template-columns: minmax(0,1fr); gap: 0; margin-bottom: 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: #1b1b1d; }
+  .registry tbody td { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border: 0; padding: 6px 0; text-align: right; overflow-wrap: anywhere; font-size: 13px; }
+  .registry tbody td + td { border-top: 1px solid var(--line); }
+  .registry tbody td::before { content: attr(data-label); color: var(--muted); font-size: 12px; text-align: left; flex-shrink: 0; }
+  .registry tbody td:last-child::before { content: none; }
+  .registry tbody td:last-child .button { width: 100%; }
+  .document-dialog, dialog { padding: 14px; }
+  .dialog-actions > .button { flex: 1 1 140px; }
+  .icon-button { min-width: 44px; min-height: 44px; flex-basis: 44px; }
+  .document-grid iframe, .document-grid section { min-width: 0; }
+  .toast { max-width: calc(100vw - 34px); }
+}
+@media (max-width: 375px) {
+  main { padding-inline: 12px; }
+  .field-grid { grid-template-columns: minmax(0,1fr); }
+  .assistant-actions > .button { width: 100%; }
+  .topbar { gap: 6px; }
+}

@@ -274,7 +274,10 @@ function renderRecords(records) {
     button.setAttribute('aria-label', `Открыть заявку ${record.id}`);
     button.addEventListener('click', () => showDocument(record));
     action.append(button);
-    row.append(id, element('td', `${record.data.from} → ${record.data.to}`), element('td', dateLabel(record.data.date)), element('td', rub(record.total)), status, action);
+    const cells = [id, element('td', `${record.data.from} → ${record.data.to}`), element('td', dateLabel(record.data.date)), element('td', rub(record.total)), status, action];
+    const headings = ['Заявка', 'Маршрут', 'Отправление', 'Стоимость', 'Статус', ''];
+    cells.forEach((cell, index) => { cell.dataset.label = headings[index]; });
+    row.append(...cells);
     return row;
   }));
 }
